@@ -425,7 +425,7 @@ export default function Animals({ session }) {
           )}
 
           {/* Status change */}
-          {isEditor && selected.status === 'Active' && (
+          {isEditor && (
             <div style={{marginBottom:12}}>
               {!showStatusChange ? (
                 <button onClick={() => setShowStatusChange(true)} className="btn" style={{background:'#FAEEDA',color:'#854F0B',marginBottom:0}}>
