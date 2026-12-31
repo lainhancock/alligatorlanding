@@ -3,8 +3,8 @@ import { supabase } from '../lib/supabase'
 import { sendSMS } from '../lib/sms'
 import { format } from 'date-fns'
 
-const SPECIES = ['Whitetail','Axis','Elk','Gemsbok','Addax','Kudu','Oryx','Blue Wildebeest','White-Bearded Wildebeest','Black Wildebeest','Red Lechwe','Iranian Red Sheep','Blackbuck','Other']
-const SEX_OPTIONS = ['Buck','Doe','Bull','Cow','Ram','Ewe','Unknown']
+const SPECIES = ['Whitetail','Axis','Elk','Red Stag','Gemsbok','Addax','Kudu','Oryx','Blue Wildebeest','White-Bearded Wildebeest','Black Wildebeest','Red Lechwe','Iranian Red Sheep','Blackbuck','Other']
+const SEX_OPTIONS = ['Buck','Doe','Bull','Cow','Ram','Ewe','Hind','Unknown']
 const STATUS_OPTIONS = ['Active','Harvested','Deceased','Sold']
 const ACQ_TYPES = ['Purchased','Born on property']
 const SPECIES_CONFIG = {
@@ -15,6 +15,7 @@ const SPECIES_CONFIG = {
   'Addax':              { emoji:'🐂', color:'#72243E', bg:'#FBEAF0' },
   'Iranian Red Sheep':  { emoji:'🐏', color:'#A32D2D', bg:'#FCEBEB' },
   'Blackbuck':          { emoji:'🦌', color:'#3C3489', bg:'#EEEDFE' },
+  'Red Stag':           { emoji:'🦌', color:'#A32D2D', bg:'#FCEBEB' },
   'Kudu':               { emoji:'🦌', color:'#854F0B', bg:'#FAEEDA' },
   'Oryx':               { emoji:'🦌', color:'#555',    bg:'#f0f0f0' },
   'Blue Wildebeest':    { emoji:'🦌', color:'#185FA5', bg:'#E6F1FB' },
