@@ -34,8 +34,9 @@ async function handleIveLeft(supabase, session, setIvedLeftSent, setIvedLeftLoad
   setIvedLeftLoading(true)
 
   // Create departure tasks for today
-  const today = new Date().toLocaleString('en-US', { timeZone: 'America/Chicago' })
-  const todayDate = new Date(today).toISOString().slice(0, 10)
+  const cstNow = new Date().toLocaleString('en-US', { timeZone: 'America/Chicago' })
+  const cstDate = new Date(cstNow)
+  const todayDate = `${cstDate.getFullYear()}-${String(cstDate.getMonth()+1).padStart(2,'0')}-${String(cstDate.getDate()).padStart(2,'0')}`
 
   const departureTasks = [
     { title: 'Fill all UTVs with fuel', instructions: 'Fill all UTVs with fuel after owner departure. Check all UTV fuel levels and top off as needed. Take photo of fuel gauge on each.' },
