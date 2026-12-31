@@ -508,7 +508,7 @@ export default function Today({ session }) {
                   cursor: ivedLeftLoading ? 'default' : 'pointer',
                   fontFamily:'inherit', display:'flex', alignItems:'center', justifyContent:'center', gap:8
                 }}>
-                {ivedLeftLoading ? 'Sending…' : '🚗 I've left — notify crew'}
+                {ivedLeftLoading ? "Sending…" : "🚗 I've left — notify crew"}
               </button>
             )}
           </div>
