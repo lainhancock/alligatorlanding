@@ -30,10 +30,77 @@ async function notifyTaskAlert(supabase, taskTitle, action, note) {
   }
 }
 
+async function handleIveLeft(supabase, session, setIvedLeftSent, setIvedLeftLoading, loadTasks) {
+  setIvedLeftLoading(true)
+
+  // Create departure tasks for today
+  const today = new Date().toLocaleString('en-US', { timeZone: 'America/Chicago' })
+  const todayDate = new Date(today).toISOString().slice(0, 10)
+
+  const departureTasks = [
+    { title: 'Fill all UTVs with fuel', instructions: 'Fill all UTVs with fuel after owner departure. Check all UTV fuel levels and top off as needed. Take photo of fuel gauge on each.' },
+    { title: 'Wash and clean all UTVs', instructions: 'Wash and clean all UTVs after owner departure. Rinse, soap, rinse again. Clean interior. Take photo when complete.' },
+    { title: 'Pull boat(s) from pond', instructions: 'Pull boat(s) from the pond after owner departure. Trailer and secure properly.' },
+    { title: 'Clean boat(s)', instructions: 'Clean boat(s) after pulling from pond. Rinse hull, clean interior, wipe down surfaces. Take photo when complete.' },
+    { title: 'Put boat battery/batteries on charge', instructions: 'Connect boat battery/batteries to charger after cleaning. Confirm charger is showing charging indicator. Take photo.' },
+  ]
+
+  // Insert as task occurrences for today (one-off)
+  for (const t of departureTasks) {
+    // First create a one-off task
+    const { data: task } = await supabase.from('tasks').insert({
+      title: t.title,
+      instructions: t.instructions,
+      frequency: 'one_time',
+      priority: 'high',
+      photo_required: true,
+      assigned_to_name: 'Scott Holcomb',
+      default_assignee_id: 'd7eede49-d0f1-4ac8-9e0a-3974ef782322',
+      active: true,
+      created_by: session.user.id
+    }).select().single()
+
+    if (task) {
+      await supabase.from('task_occurrences').insert({
+        task_id: task.id,
+        due_date: todayDate,
+        status: 'pending',
+        assigned_to: 'd7eede49-d0f1-4ac8-9e0a-3974ef782322'
+      })
+    }
+  }
+
+  // Send SMS to Scott and Trace
+  const { data: profiles } = await supabase
+    .from('profiles')
+    .select('phone, full_name')
+    .in('full_name', ['Scott Holcomb', 'Trace'])
+    .not('phone', 'is', null)
+
+  const msg = `Alligator Landing: Lain has left the property. Please complete the following: (1) Fill all UTVs with fuel, (2) Wash all UTVs, (3) Pull boat(s) from pond, (4) Clean boat(s), (5) Put boat battery/batteries on charge. Tasks are in the app. Reply STOP to opt out.`
+
+  for (const p of profiles || []) {
+    await fetch('https://oaqkevbmyioofceopytr.supabase.co/functions/v1/send-sms', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9hcWtldmJteWlvb2ZjZW9weXRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0OTQwMjUsImV4cCI6MjA5NjA3MDAyNX0.LWBKy1-q7od9zOdH7M4hSa1TPL5NuwU8zyfmjG_9XW8'
+      },
+      body: JSON.stringify({ to: p.phone, message: msg })
+    })
+  }
+
+  setIvedLeftLoading(false)
+  setIvedLeftSent(true)
+  loadTasks()
+}
+
 export default function Today({ session }) {
   const [tasks, setTasks] = useState([])
   const [profile, setProfile] = useState(null)
   const [filter, setFilter] = useState('all')
+  const [ivedLeftSent, setIvedLeftSent] = useState(false)
+  const [ivedLeftLoading, setIvedLeftLoading] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [selected, setSelected] = useState(null)
@@ -418,6 +485,34 @@ export default function Today({ session }) {
             <div style={{fontSize:12,color:'#185FA5',marginTop:2}}>{needsAttn.length>0?`${needsAttn.length} needs attention · `:''}{overdue.length} overdue · {pending.length} remaining</div>
           </div>
         </div>
+
+        {/* I've left button — owner/admin only */}
+        {(profile?.role === 'owner' || profile?.role === 'admin') && (
+          <div style={{marginBottom:12}}>
+            {ivedLeftSent ? (
+              <div style={{background:'#EAF3DE',border:'0.5px solid #3B6D11',borderRadius:8,padding:'10px 14px',fontSize:12,color:'#3B6D11',textAlign:'center',fontWeight:500}}>
+                ✓ Crew notified — departure tasks added to today's list
+              </div>
+            ) : (
+              <button
+                onClick={() => {
+                  if (window.confirm('Send departure notification to Scott and Trace and add departure tasks?')) {
+                    handleIveLeft(supabase, session, setIvedLeftSent, setIvedLeftLoading, loadTasks)
+                  }
+                }}
+                disabled={ivedLeftLoading}
+                style={{
+                  width:'100%', padding:'11px 14px', borderRadius:8,
+                  background: ivedLeftLoading ? '#ccc' : '#854F0B',
+                  color:'#fff', border:'none', fontSize:13, fontWeight:600,
+                  cursor: ivedLeftLoading ? 'default' : 'pointer',
+                  fontFamily:'inherit', display:'flex', alignItems:'center', justifyContent:'center', gap:8
+                }}>
+                {ivedLeftLoading ? 'Sending…' : '🚗 I've left — notify crew'}
+              </button>
+            )}
+          </div>
+        )}
 
         {/* Filter pills */}
         <div style={{display:'flex',gap:5,marginBottom:10,flexWrap:'wrap'}}>
