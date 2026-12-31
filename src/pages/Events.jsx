@@ -308,9 +308,23 @@ export default function Events({ session }) {
         editItems.push({ event_id: editingEvent.id, section: 'Rifle Range', title: 'Put up fresh targets on all stands', photo_required: true, sort_order: 60 })
         editItems.push({ event_id: editingEvent.id, section: 'Rifle Range', title: 'Check range area is clear of brass and debris', photo_required: false, sort_order: 61 })
       }
+      editItems.push({ event_id: editingEvent.id, section: 'Meat Trailer', title: 'Verify meat trailer interior is clean', photo_required: true, sort_order: 73 })
       editItems.push({ event_id: editingEvent.id, section: 'Grounds', title: 'Mow & trim all landscaping areas', photo_required: true, sort_order: 70 })
       editItems.push({ event_id: editingEvent.id, section: 'Grounds', title: 'Blow off all driveways & walkways', photo_required: false, sort_order: 71 })
       editItems.push({ event_id: editingEvent.id, section: 'Grounds', title: 'Clear lakefront & check dock area', photo_required: true, sort_order: 72 })
+
+      // ── POST-EVENT ──────────────────────────────────────────
+      editItems.push({ event_id: editingEvent.id, section: 'Post-event', title: 'Fill all UTVs with fuel', photo_required: true, sort_order: 80 })
+      editItems.push({ event_id: editingEvent.id, section: 'Post-event', title: 'Wash and detail all UTVs', photo_required: true, sort_order: 81 })
+      editItems.push({ event_id: editingEvent.id, section: 'Post-event', title: 'Pull boat(s) from pond, clean and store', photo_required: true, sort_order: 82 })
+      editItems.push({ event_id: editingEvent.id, section: 'Post-event', title: 'Put boat battery/batteries on charge', photo_required: true, sort_order: 83 })
+      editItems.push({ event_id: editingEvent.id, section: 'Post-event', title: 'Power wash meat trailer interior', photo_required: true, sort_order: 84 })
+      sel_structs.forEach(s => {
+        editItems.push({ event_id: editingEvent.id, section: 'Post-event', title: `Clean and restock ${s}`, photo_required: true, sort_order: 85 })
+      })
+      editItems.push({ event_id: editingEvent.id, section: 'Post-event', title: 'Blow off all driveways & walkways', photo_required: false, sort_order: 86 })
+      editItems.push({ event_id: editingEvent.id, section: 'Post-event', title: 'Clear and clean lakefront & dock area', photo_required: true, sort_order: 87 })
+      editItems.push({ event_id: editingEvent.id, section: 'Post-event', title: 'Restock corn feeders as needed', photo_required: true, sort_order: 88 })
 
       if (editItems.length > 0) {
         await supabase.from('event_checklist_items').insert(editItems)
@@ -394,9 +408,23 @@ export default function Events({ session }) {
       items.push({ event_id: event.id, section: 'Rifle Range', title: 'Check range area is clear of brass and debris', photo_required: false, sort_order: 61 })
     }
 
+    items.push({ event_id: event.id, section: 'Meat Trailer', title: 'Verify meat trailer interior is clean', photo_required: true, sort_order: 73 })
     items.push({ event_id: event.id, section: 'Grounds', title: 'Mow & trim all landscaping areas', photo_required: true, sort_order: 70 })
     items.push({ event_id: event.id, section: 'Grounds', title: 'Blow off all driveways & walkways', photo_required: false, sort_order: 71 })
     items.push({ event_id: event.id, section: 'Grounds', title: 'Clear lakefront & check dock area', photo_required: true, sort_order: 72 })
+
+    // ── POST-EVENT ──────────────────────────────────────────
+    items.push({ event_id: event.id, section: 'Post-event', title: 'Fill all UTVs with fuel', photo_required: true, sort_order: 80 })
+    items.push({ event_id: event.id, section: 'Post-event', title: 'Wash and detail all UTVs', photo_required: true, sort_order: 81 })
+    items.push({ event_id: event.id, section: 'Post-event', title: 'Pull boat(s) from pond, clean and store', photo_required: true, sort_order: 82 })
+    items.push({ event_id: event.id, section: 'Post-event', title: 'Put boat battery/batteries on charge', photo_required: true, sort_order: 83 })
+    items.push({ event_id: event.id, section: 'Post-event', title: 'Power wash meat trailer interior', photo_required: true, sort_order: 84 })
+    selStructs.forEach(s => {
+      items.push({ event_id: event.id, section: 'Post-event', title: `Clean and restock ${s}`, photo_required: true, sort_order: 85 })
+    })
+    items.push({ event_id: event.id, section: 'Post-event', title: 'Blow off all driveways & walkways', photo_required: false, sort_order: 86 })
+    items.push({ event_id: event.id, section: 'Post-event', title: 'Clear and clean lakefront & dock area', photo_required: true, sort_order: 87 })
+    items.push({ event_id: event.id, section: 'Post-event', title: 'Restock corn feeders as needed', photo_required: true, sort_order: 88 })
 
     if (items.length > 0) {
       await supabase.from('event_checklist_items').insert(items)
